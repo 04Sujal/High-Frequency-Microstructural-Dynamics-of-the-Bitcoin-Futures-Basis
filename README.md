@@ -4,7 +4,7 @@ Undergraduate dissertation research on the relationship between Bitcoin perpetua
 funding rates, open interest, and spot/futures price dynamics at 15-minute frequency.
 
 **Status:** Submitted to *Managerial Finance* (Emerald), manuscript ID MF-04-2026-0363.
-The paper itself is under review and not included here — see [Data & Reproducibility](#data--reproducibility)
+The paper itself is under review and not included here but you can see [Data & Reproducibility](#data--reproducibility)
 below for the dataset and code, and feel free to reach out for a copy of the manuscript.
 
 ## Overview
