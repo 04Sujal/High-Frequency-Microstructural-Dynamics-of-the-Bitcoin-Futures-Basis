@@ -1,60 +1,71 @@
-# BTC Donchian Trend Replication
+# High-Frequency Microstructural Dynamics of the Bitcoin Futures Basis
 
-A Python replication of the long-only Bitcoin trend-following strategy in [*Catching Crypto Trends: A Tactical Approach for Bitcoin and Altcoins*](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5209907) by Carlo Zarattini, Alberto Pagani, and Andrea Barbon.
+Undergraduate dissertation research on the relationship between Bitcoin perpetual-futures
+funding rates, open interest, and spot/futures price dynamics at 15-minute frequency.
 
-The combined strategy achieved **30.24% CAGR before costs** and **25.77% CAGR under a 50 basis point transaction-cost assumption**. The gross results were close to the paper’s, although this replication uses a sample that starts two months later.
+**Status:** Submitted to *Managerial Finance* (Emerald), manuscript ID MF-04-2026-0363.
+The paper itself is under review and not included here — see [Data & Reproducibility](#data--reproducibility)
+The paper itself is under review and not included here but you can see [Data & Reproducibility](#data--reproducibility)
+below for the dataset and code, and feel free to reach out for a copy of the manuscript.
 
-![Bitcoin trend-following equity curves](results/btc_trend_equity_curves.png)
+## Overview
 
-## Results
+- **Sample:** 6,911 observations, Jul 25 – Oct 5, 2023, aligned at 15-minute frequency
+- **Data:** Binance BTC/USDT spot OHLCV, Binance perpetual-futures funding rate, open interest
+- **Methods:** log-return transforms, zero-order-hold funding treatment, ADF unit-root tests,
+  Granger causality (up to 4 lags), VAR modeling across returns, volatility, open interest, and funding
+- **Headline finding:** no significant Granger causality from funding to open interest in the
+  low-volatility regime (p = 0.447), consistent with a no-arbitrage-band interpretation; stronger
+  price → open-interest dynamics observed, suggesting speculative flow can dominate structural
+  funding incentives when arbitrage premia compress.
 
-The **Combo** strategy gives equal weight to nine models with different Donchian lookbacks. Both columns below exclude transaction costs.
+## Repo structure
 
-| Metric | This replication | Paper, Table 1 |
-| --- | ---: | ---: |
-| CAGR | 30.24% | 30% |
-| Annualized volatility | 16.54% | 17% |
-| Sharpe ratio | 1.68 | 1.58 |
-| Maximum drawdown, magnitude | 18.43% | 19% |
-
-At 50 bps, Combo CAGR fell to **25.77%**. In a separate sensitivity run at the same cost, using an approximate 20% threshold for volatility-driven resizing brought CAGR to **27.05%**. Both variants were evaluated over the same historical sample.
-
-![Transaction-cost sensitivity](results/btc_trend_cost_sensitivity.png)
-
-## Strategy
-
-- Build Donchian channels from daily Bitcoin closing prices using lookbacks of `5`, `10`, `20`, `30`, `60`, `90`, `150`, `250`, and `360` days.
-- Enter a long position when the close reaches the upper channel. Initialize the trailing stop at the channel midpoint and allow it to move only upward while the position is open. Exit when the close reaches or falls below the stop.
-- Size positions to target 25% annualized volatility using a 90-day volatility estimate, with a maximum allocation of 200%.
-- Give the nine models equal weight in the Combo strategy. Compare results at `0`, `10`, `25`, and `50` bps of transaction costs.
-
-Signals are calculated at the close on day `t`. The resulting target exposure is applied to the following close-to-close return. Transaction costs are charged on the absolute change in target notional weight and aligned with that next return.
-
-## Data and reproduction
-
-The reported run used a CoinMarketCap export of daily Bitcoin OHLCV data. After applying the end-date cutoff, the dataset contained **3,670 rows** from **March 3, 2015 to March 19, 2025**. The paper’s sample runs from **January 1, 2015 to March 19, 2025**.
-
-Place your daily Bitcoin OHLCV export in the repository root as `btc_daily.csv`, keeping the original CSV headers. From the repository root, run:
-
-```bash
-python crypto_trend_replication.py --input btc_daily.csv --output-dir results --end-date 2025-03-19
+```
+.
+├── data/
+│   ├── btc_15m_data_2018_to_2025.csv   # Binance spot OHLCV, 15-min bars
+│   ├── funding_rate.csv                # Binance perpetual funding rate
+│   └── open_interest.csv               # Binance perpetual open interest
+├── notebooks/
+│   └── Research_code.ipynb             # full analysis pipeline
+├── README.md
+└── .gitignore
 ```
 
-Use a different path after `--input` if your CSV is stored elsewhere. To combine multiple exports, pass their paths after `--input`; the script sorts observations by date and deduplicates dates. The results above correspond to the sample described here.
+## Data & reproducibility
 
-## Output files
+The full 15-minute OHLCV file (2018–2025) is large (~40 MB). It's tracked via
+[Git LFS](https://git-lfs.com/) rather than committed as a plain blob.
 
-| File | Contents |
-| --- | --- |
-| `results/btc_trend_summary.csv` and `.json` | Strategy performance metrics |
-| `results/btc_trend_trades.csv` | Trade records |
-| `results/btc_trend_equity_curves.csv` and `.png` | Equity curve data and chart |
-| `results/btc_trend_drawdown.png` | Drawdown chart |
-| `results/btc_trend_cost_sensitivity.csv` and `.png` | Transaction-cost sensitivity data and chart |
+**⚠️ If you're cloning this repo, you need Git LFS installed first**, or the big CSV will
+download as a small text pointer instead of the actual data. Install it once (e.g. `brew install git-lfs`
+on Mac, `sudo apt install git-lfs` on Linux, or the installer at [git-lfs.com](https://git-lfs.com/) on
+Windows), then:
 
-## Limitations
+```bash
+git lfs install
+git clone <repo-url>
+```
 
-- The later sample start and possible differences in data preparation make this an approximate replication.
-- The backtest uses daily closes and modeled transaction costs. It does not simulate intraday fills or establish live execution performance.
-- The resizing threshold was tested on the same historical sample. Its effect on unseen data remains untested.
-- Reported alpha is the annualized intercept from a daily regression against buy-and-hold BTC, using a zero risk-free rate.
+Alternatively, all three source files can be re-pulled directly from Binance's public REST/Futures
+Data APIs; see the data-loading cell at the top of the notebook for the exact endpoints and parameters
+used.
+
+## Running the analysis
+
+```bash
+pip install pandas numpy matplotlib statsmodels
+jupyter notebook notebooks/Research_code.ipynb
+```
+
+## Data attribution
+
+Market data sourced from Binance's public market-data endpoints, used here for non-commercial
+academic research and reproducibility. This repo does not redistribute Binance's data commercially.
+
+## Contact
+
+Sujal Kumar — [skumar64@ncsu.edu](mailto:skumar64@ncsu.edu) — [LinkedIn](https://www.linkedin.com/in/sujal-kumar-ncsu-mfm/)
+
+Happy to share the manuscript directly on request while it's under review.
