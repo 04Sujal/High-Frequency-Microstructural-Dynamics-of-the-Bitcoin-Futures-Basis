@@ -1,71 +1,55 @@
 # High-Frequency Microstructural Dynamics of the Bitcoin Futures Basis
 
-Undergraduate dissertation research on the relationship between Bitcoin perpetual-futures
-funding rates, open interest, and spot/futures price dynamics at 15-minute frequency.
+This undergraduate dissertation examines how Bitcoin perpetual futures funding rates, open interest, and spot and futures prices interact at 15-minute frequency.
 
-**Status:** Submitted to *Managerial Finance* (Emerald), manuscript ID MF-04-2026-0363.
-The paper itself is under review and not included here — see [Data & Reproducibility](#data--reproducibility)
-The paper itself is under review and not included here but you can see [Data & Reproducibility](#data--reproducibility)
-below for the dataset and code, and feel free to reach out for a copy of the manuscript.
+See [Data & reproducibility](#data--reproducibility) for the dataset and code. A copy of the manuscript is available on request.
 
 ## Overview
 
-- **Sample:** 6,911 observations, Jul 25 – Oct 5, 2023, aligned at 15-minute frequency
-- **Data:** Binance BTC/USDT spot OHLCV, Binance perpetual-futures funding rate, open interest
-- **Methods:** log-return transforms, zero-order-hold funding treatment, ADF unit-root tests,
-  Granger causality (up to 4 lags), VAR modeling across returns, volatility, open interest, and funding
-- **Headline finding:** no significant Granger causality from funding to open interest in the
-  low-volatility regime (p = 0.447), consistent with a no-arbitrage-band interpretation; stronger
-  price → open-interest dynamics observed, suggesting speculative flow can dominate structural
-  funding incentives when arbitrage premia compress.
+- **Sample.** 6,911 observations from July 25 through October 5, 2023, aligned at 15-minute frequency.
+- **Data.** Binance BTC/USDT spot OHLCV and perpetual futures funding rates and open interest.
+- **Methods.** Log-return transformations, zero-order hold for funding rates, augmented Dickey–Fuller (ADF) unit-root tests, Granger causality tests with up to four lags, and vector autoregression (VAR) across returns, volatility, open interest, and funding.
+- **Main finding.** In the low-volatility regime, funding rates did not significantly Granger-cause changes in open interest (p = 0.447). This result is consistent with a no-arbitrage band. Price movements had a stronger predictive relationship with open interest, suggesting that speculative flows may play a larger role when arbitrage premia narrow.
 
-## Repo structure
+## Repository structure
 
-```
+```text
 .
 ├── data/
-│   ├── btc_15m_data_2018_to_2025.csv   # Binance spot OHLCV, 15-min bars
-│   ├── funding_rate.csv                # Binance perpetual funding rate
-│   └── open_interest.csv               # Binance perpetual open interest
+│   ├── btc_15m_data_2018_to_2025.csv  # Binance spot OHLCV, 15-minute bars
+│   ├── funding_rate.csv              # Binance perpetual futures funding rates
+│   └── open_interest.csv             # Binance perpetual futures open interest
 ├── notebooks/
-│   └── Research_code.ipynb             # full analysis pipeline
+│   └── Research_code.ipynb            # Full analysis pipeline
 ├── README.md
 └── .gitignore
 ```
 
 ## Data & reproducibility
 
-The full 15-minute OHLCV file (2018–2025) is large (~40 MB). It's tracked via
-[Git LFS](https://git-lfs.com/) rather than committed as a plain blob.
-
-**⚠️ If you're cloning this repo, you need Git LFS installed first**, or the big CSV will
-download as a small text pointer instead of the actual data. Install it once (e.g. `brew install git-lfs`
-on Mac, `sudo apt install git-lfs` on Linux, or the installer at [git-lfs.com](https://git-lfs.com/) on
-Windows), then:
+The full 15-minute OHLCV file covers 2018 through 2025, is approximately 40 MB, and is tracked with [Git LFS](https://git-lfs.com/). Install Git LFS before cloning so Git retrieves the full CSV. You can use `brew install git-lfs` on macOS, `sudo apt install git-lfs` on Debian or Ubuntu, or the [Git LFS installer](https://git-lfs.com/) on Windows.
 
 ```bash
 git lfs install
-git clone <repo-url>
+git clone https://github.com/04Sujal/High-Frequency-Microstructural-Dynamics-of-the-Bitcoin-Futures-Basis.git
+cd High-Frequency-Microstructural-Dynamics-of-the-Bitcoin-Futures-Basis
 ```
 
-Alternatively, all three source files can be re-pulled directly from Binance's public REST/Futures
-Data APIs; see the data-loading cell at the top of the notebook for the exact endpoints and parameters
-used.
+You can also retrieve the three source files from Binance's public APIs. See the data-loading cell in the notebook for the endpoints and parameters.
 
 ## Running the analysis
 
+From the repository root, install the dependencies and open the notebook.
+
 ```bash
-pip install pandas numpy matplotlib statsmodels
+python -m pip install pandas numpy matplotlib statsmodels notebook
 jupyter notebook notebooks/Research_code.ipynb
 ```
 
 ## Data attribution
 
-Market data sourced from Binance's public market-data endpoints, used here for non-commercial
-academic research and reproducibility. This repo does not redistribute Binance's data commercially.
+Market data comes from Binance's public market-data endpoints and is used for non-commercial academic research and reproducibility.
 
 ## Contact
 
-Sujal Kumar — [skumar64@ncsu.edu](mailto:skumar64@ncsu.edu) — [LinkedIn](https://www.linkedin.com/in/sujal-kumar-ncsu-mfm/)
-
-Happy to share the manuscript directly on request while it's under review.
+Sujal Kumar · [Email](mailto:skumar64@ncsu.edu) · [LinkedIn](https://www.linkedin.com/in/sujal-kumar-ncsu-mfm/)
